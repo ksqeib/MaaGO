@@ -19,6 +19,13 @@ func TestGetStageCatalogFromInstalledCore(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(coreDir, "MaaCore.dll")); err != nil {
 		t.Skip("installed core is not available")
 	}
+	baseDir, err := filepath.Abs(filepath.Join("..", "..", "base"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(baseDir, "resource", "version.json")); err != nil {
+		t.Skip("base resource is not installed")
+	}
 
 	appData := t.TempDir()
 	t.Setenv("APPDATA", appData)
@@ -35,7 +42,7 @@ func TestGetStageCatalogFromInstalledCore(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	core := maa.NewAt(coreDir)
+	core := maa.NewAtWithResource(coreDir, baseDir)
 	if !core.Available() {
 		t.Skipf("MaaCore unavailable: %v", core.Err())
 	}

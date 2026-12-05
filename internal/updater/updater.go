@@ -84,14 +84,15 @@ const (
 
 // Service owns update checks and downloads.
 type Service struct {
-	mu          sync.RWMutex
-	status      Status
-	target      string
-	coreDir     string
-	updates     string
-	emit        func(name string, payload any)
-	busy        bool
-	skipRuntime bool
+	mu            sync.RWMutex
+	status        Status
+	target        string
+	coreDir       string
+	updates       string
+	emit          func(name string, payload any)
+	busy          bool
+	bootstrapping bool
+	skipRuntime   bool
 }
 
 // New creates an updater service for coreDir.

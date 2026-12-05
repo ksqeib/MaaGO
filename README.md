@@ -14,11 +14,13 @@ MaaGO 是一个使用 **Go + Wails v3 + React** 编写的 MAA（MaaAssistantArkn
 
 GitHub Actions 每天 **04:00（Asia/Shanghai）** 检查一次源码；只有 `main.go`、`internal/`、`frontend/`、`bridge/`、`build/`、`scripts/`、`Taskfile.yml` 等程序代码相对上一次 nightly 有变化时才构建。只改 `docs/` 或 README 会跳过，不会空跑。
 
-下载 `nightly` Release 里的 `MaaGO-nightly-windows-x64.zip`，解压后运行 `MaaGO.exe`。包内已经包含：
+下载 `nightly` Release 里的 `MaaGO-nightly-windows-x64.zip`，解压后直接运行 `MaaGO.exe`。**发布包只有 `MaaGO.exe` 一个文件**，不再附带 `core/` 和 `base/`：
 
-- `MaaGO.exe`
-- `core/`：MaaCore nightly、运行库、ADB、RDP 控制单元
-- `base/`：官方 MAA 底包和最新的 MaaResource 覆盖
+- 首次运行时 MaaGO 会在后台自动下载 MaaCore nightly、官方 MAA 底包（含资源和官方核心）、ADB 与 RDP 控制单元，下载完成后重启即可使用；
+- 之后可以在“设置 → 更新”里单独更新核心、资源底包、资源覆盖和前置运行库；
+- 下载内容都放在 `MaaGO.exe` 旁边的 `core/`、`base/`，卸载时删掉程序目录即可。
+
+`nightly` Release 还会附带 `MaaWin32ControlUnit.dll`（MaaGO 的 RDP 控制单元），它由 MaaGO 在安装核心时自动下载，不需要手动处理。
 
 ## 功能
 
@@ -49,7 +51,7 @@ GitHub Actions 每天 **04:00（Asia/Shanghai）** 检查一次源码；只有 `
 
 ## MaaCore 目录
 
-自定义 MaaCore 使用 [ksqeib/MaaCoreBuild](https://github.com/ksqeib/MaaCoreBuild/releases/tag/nightly) 的 nightly SDK 发布包（目前没有正式版本），资源和 core 分开。nightly 的 `deps.json` 会把运行库放在单独的 `MaaCore-runtime-windows-x64-v1.zip` 里，MaaGO 会按 `deps.json` 的 URL/SHA-256 下载并校验。
+自定义 MaaCore 使用 [ksqeib/MaaCoreBuild](https://github.com/ksqeib/MaaCoreBuild/releases/tag/nightly) 的 nightly SDK 发布包（目前没有正式版本），资源和 core 分开。nightly SDK 的 `deps.json` 在包根目录、DLL 在 `bin/`；`deps.json` 会把运行库放在单独的 `MaaCore-runtime-windows-x64-v*.zip` 里，MaaGO 会按 `deps.json` 的 URL/SHA-256 下载并校验。
 
 ```
 core/                  # 只放 SDK 二进制
@@ -96,10 +98,11 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install-core.ps1 `
 ```
 
 查找顺序：`%MAAGO_CORE_DIR%` → `<exe>/core` → `<exe>/../core` → `<cwd>/core`。
+一个都没有时，自动安装默认落在 `<exe>/core`（在 `bin/` 下运行的开发构建用上一级 `core/`）。
 `MaaCore.dll` 使用 `LOAD_WITH_ALTERED_SEARCH_PATH` 加载，依赖 DLL 会从 `core/` 解析。
 两套核心都从 `base/resource/` 加载资源；旧的 `resource/` 和 `core/resource/` 会在启动时自动迁移过去。自定义核心放在 `core/`，官方核心就是 `base/` 里的 `MaaCore.dll`，切换后重启生效。
 
-如果 `core/` 不存在，程序会自动降级为界面演示模式，并在仪表盘/设置中提示。
+如果 `core/` 或 `base/` 缺失，程序会在后台自动下载运行环境（release 只发布 `MaaGO.exe`）；下载失败时降级为界面演示模式，并在仪表盘/设置中提示。
 
 ## 使用真实核心
 

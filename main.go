@@ -241,6 +241,26 @@ func main() {
 		}
 	}
 	updates := updater.New(coreDir, emit)
+	// The release ships only the launcher; download the MaaCore runtime, the
+	// official base package and the shared resources on first start instead of
+	// bundling hundreds of megabytes into every build.
+	if !core.Available() {
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 90*time.Minute)
+			defer cancel()
+			installed, err := updates.Bootstrap(ctx)
+			if err != nil {
+				log.Printf("bootstrap: %v", err)
+				return
+			}
+			if !installed {
+				log.Printf("bootstrap: runtime is still incomplete; check the update log")
+				return
+			}
+			log.Printf("bootstrap: runtime installed; restart MaaGO to load it")
+			sendNotification("MaaGO", "运行环境已下载完成，重启 MaaGO 后生效")
+		}()
+	}
 	taskRunner = runner.New(emit, runPostAction, sendNotification, core, coreLogs)
 	taskRunner.SetUpdateCheck(func(ctx context.Context, options runner.UpdateCheckOptions) (runner.UpdateCheckResult, error) {
 		result, err := updates.CheckForQueueTask(ctx, updater.QueueUpdateOptions{

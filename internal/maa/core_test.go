@@ -20,8 +20,22 @@ func testCoreDir(t *testing.T) string {
 	return dir
 }
 
+// testResourceRoot returns the shared resource tree next to core/. Older
+// layouts kept it in resource/ at the repository root.
+func testResourceRoot(t *testing.T) string {
+	t.Helper()
+	base, err := filepath.Abs(filepath.Join("..", "..", "base"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(base, "resource", "version.json")); err != nil {
+		t.Skip("base resource is not installed")
+	}
+	return base
+}
+
 func TestCoreLoadsAndCreatesInstance(t *testing.T) {
-	core := NewAt(testCoreDir(t))
+	core := NewAtWithResource(testCoreDir(t), testResourceRoot(t))
 	if !core.Available() {
 		t.Fatalf("MaaCore unavailable: %v", core.Err())
 	}

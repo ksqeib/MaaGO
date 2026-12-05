@@ -242,13 +242,26 @@ func DefaultCoreDir() string {
 	if dir, err := findCoreDir(); err == nil {
 		return dir
 	}
-	if exe, err := os.Executable(); err == nil {
-		return filepath.Clean(filepath.Join(filepath.Dir(exe), "..", "core"))
+	exe, err := os.Executable()
+	if err != nil {
+		if cwd, cwdErr := os.Getwd(); cwdErr == nil {
+			return filepath.Join(cwd, "core")
+		}
+		return "core"
 	}
-	if cwd, err := os.Getwd(); err == nil {
-		return filepath.Join(cwd, "core")
+	exeDir := filepath.Dir(exe)
+	// A portable install keeps core/ next to MaaGO.exe; a development build
+	// runs from bin/, where the repository's core/ is one level up.
+	candidates := []string{filepath.Join(exeDir, "core")}
+	if strings.EqualFold(filepath.Base(exeDir), "bin") {
+		candidates = append([]string{filepath.Join(exeDir, "..", "core")}, candidates...)
 	}
-	return "core"
+	for _, candidate := range candidates {
+		if info, statErr := os.Stat(candidate); statErr == nil && info.IsDir() {
+			return filepath.Clean(candidate)
+		}
+	}
+	return filepath.Clean(candidates[0])
 }
 
 var (

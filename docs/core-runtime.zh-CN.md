@@ -2,6 +2,8 @@
 
 本文说明 `core/`、`base/` 和 `base/resource/` 的职责，以及从 `ksqeib/MaaCoreBuild` nightly SDK 和 MAA 官方包中应该复制什么、不要复制什么。
 
+Nightly 发布包只包含 `MaaGO.exe`。首次运行或组件缺失时，MaaGO 会自动下载官方 MAA 底包（`base/`）、MaaCore nightly（`core/`）、运行库、ADB 和 RDP 控制单元；也可以随时在“设置 → 更新”里手动下载。
+
 ## 1. 目录总览
 
 ```text
@@ -128,7 +130,7 @@ MaaGO 会把 `asst.log` 的新增内容镜像到：
 
 ## 5. 不要复制的内容
 
-从 `ksqeib/MaaCoreBuild` nightly SDK 包中只需要 `bin/*.dll`。以下内容不要放进 `core/`：
+从 `ksqeib/MaaCoreBuild` nightly SDK 包中只需要 `bin/*.dll` 和包根目录的 `deps.json`（`deps.json` 记录运行库包的下载地址和校验值）。以下内容不要放进 `core/`：
 
 | 文件/目录 | 原因 |
 |---|---|

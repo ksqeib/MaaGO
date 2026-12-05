@@ -37,3 +37,7 @@ Thumbs.db
 # MaaCore runtime binaries (see core/README.md)
 base/
 core/
+
+# CI and local download cache
+/cache/
+log

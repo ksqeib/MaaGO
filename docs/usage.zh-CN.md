@@ -2,6 +2,8 @@
 
 本文面向实际使用者和维护者，说明程序需要什么、`core/` 里应该有什么、如何更新核心与资源、如何配置 ADB，以及代理和日志的使用方式。
 
+Nightly 发布包只包含 `MaaGO.exe`。首次运行（或 `core/`、`base/` 不完整时）MaaGO 会自动下载 MaaCore nightly、官方 MAA 底包、ADB 和 RDP 控制单元，下载完成后重启即可；也可以在“设置 → 更新”里手动检查和下载。
+
 ## 1. 运行要求
 
 ### 必需
@@ -89,7 +91,7 @@ MaaGO/
 
 ### core 必须有
 
-以 `ksqeib/MaaCoreBuild` nightly SDK 发布包 `bin/` 为准，目前是：
+以 `ksqeib/MaaCoreBuild` nightly SDK 发布包为准：`bin/` 下是 `MaaCore.dll`、`MaaUtils.dll`，SDK 包根目录另有 `deps.json`。运行时清单：
 
 - `MaaCore.dll`
 - `MaaUtils.dll`
@@ -123,7 +125,7 @@ MaaGO/
 
 ### 不要复制
 
-SDK 包里只需要 `bin/*.dll`。以下文件不属于 MaaGO：
+SDK 包里只需要 `bin/*.dll` 和包根目录的 `deps.json`。以下文件不属于 MaaGO：
 
 - `include/` 头文件
 - `MaaCore.pdb`、`MaaUtils.pdb`
@@ -133,7 +135,7 @@ SDK 包里只需要 `bin/*.dll`。以下文件不属于 MaaGO：
 
 ## 4. 安装或更新 core
 
-MaaGO 使用 [ksqeib/MaaCoreBuild](https://github.com/ksqeib/MaaCoreBuild/releases/tag/nightly) 的 nightly SDK 发布包（目前没有正式版本），只包含 `bin/` 下的 `MaaCore.dll`、`MaaUtils.dll` 和 `deps.json`，不包含第三方运行库和资源。我们使用的依赖库比 MAA 官方更新，所以自定义核心需要单独维护。第三方 DLL（OpenCV、ONNX Runtime、DirectML、FastDeploy）以及 `MaaWin32ControlUnit.dll` 会从旧 `core/` 保留，不会因为换核心而丢失。
+MaaGO 使用 [ksqeib/MaaCoreBuild](https://github.com/ksqeib/MaaCoreBuild/releases/tag/nightly) 的 nightly SDK 发布包（目前没有正式版本）：`bin/` 下是 `MaaCore.dll`、`MaaUtils.dll`，`deps.json` 在 SDK 包根目录，第三方运行库和资源都不在里面。我们使用的依赖库比 MAA 官方更新，所以自定义核心需要单独维护。第三方 DLL（OpenCV、ONNX Runtime、DirectML、FastDeploy）以及 `MaaWin32ControlUnit.dll` 会从旧 `core/` 保留，不会因为换核心而丢失。
 
 ### 方式 A：应用内更新（推荐）
 
@@ -162,7 +164,7 @@ MaaGO 使用 [ksqeib/MaaCoreBuild](https://github.com/ksqeib/MaaCoreBuild/releas
 
 > SDK 包里的 `deps.json`（schema v2）记录了运行库的下载包：
 >
-> - `runtime.windows-x64.bundle`：`MaaCore-runtime-windows-x64-v1.zip` 的 URL、大小和 SHA-256。
+> - `runtime.windows-x64.bundle`：运行库包（`MaaCore-runtime-windows-x64-v*.zip`）的 URL、大小和 SHA-256。
 > - `runtime.windows-x64.files`：每个 DLL 的依赖名、版本、flavor 和 SHA-256。
 >
 > 更新核心时，MaaGO 会优先使用 `deps.json` 里的 runtime bundle；旧 core 的前置库会先被保留和校验，缺少或不匹配时才下载 bundle。旧格式 `deps.json` 会回退到兼容的 v0.1.3 完整 SDK 包。
